@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eee4d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Русский ЕГЭ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Русский — мой путь к ЕГЭ</title>
+<style>
+:root{--bg:#eee4d6;--paper:#fbf8f2;--ink:#49382b;--muted:#806c59;--line:#d8c8b5;--accent:#8b674b;--soft:#e7d8c6;--ok:#477653;--bad:#a44c43}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 16px;background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+h1{font-family:Georgia,serif;font-size:26px;margin:0;letter-spacing:.04em}header small{color:var(--muted);letter-spacing:.12em}
+main{max-width:680px;margin:auto;padding:16px 14px calc(92px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:3}
+nav button{background:none;border:0;color:var(--muted);font-size:12px;padding:5px}nav button.active{color:var(--ink);font-weight:700}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #62472a0b}
+.hero{background:var(--soft)}.eyebrow{font-size:11px;letter-spacing:.13em;color:var(--muted);font-weight:700}
+h2{font-family:Georgia,serif;font-size:22px;margin:5px 0 10px}h3{font-size:17px;margin:4px 0 8px}
+.muted{color:var(--muted);font-size:13px}.big{font-size:30px;font-weight:750}
+button,.btn{border:0;border-radius:12px;background:var(--accent);color:white;padding:12px 15px;font:inherit;font-weight:650;cursor:pointer}
+button.secondary{background:var(--soft);color:var(--ink)}button:disabled{opacity:.45}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.progress{height:8px;border-radius:20px;background:#dfd5c9;overflow:hidden}.progress span{display:block;height:100%;background:var(--accent)}
+.option{display:block;width:100%;text-align:left;background:#f4eee5;color:var(--ink);border:1px solid var(--line);margin:8px 0;font-weight:500}
+.option.selected{outline:2px solid var(--accent)}.option:disabled{opacity:1}
+.feedback{padding:12px;border-radius:12px;background:#eee8df;margin-top:12px}.good{color:var(--ok);font-weight:700}.wrong{color:var(--bad);font-weight:700}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fffdf9;color:var(--ink);font:inherit;margin:5px 0 10px}
+label{font-size:13px;color:var(--muted);font-weight:650}.statrow{display:flex;justify-content:space-between;gap:10px}.hidden{display:none!important}
+ul{padding-left:20px}.tag{display:inline-block;background:var(--soft);border-radius:20px;padding:4px 9px;font-size:12px;margin:3px}
+</style>
+</head>
+<body>
+<header><h1>РУССКИЙ</h1><small>МОЙ ПУТЬ К ЕГЭ</small></header>
+<main id="app"></main>
+<nav>
+<button data-tab="home" class="active">⌂<br>Главная</button>
+<button data-tab="train">✎<br>Тренировка</button>
+<button data-tab="knowledge">▤<br>Моя база</button>
+<button data-tab="stats">◷<br>Прогресс</button>
+</nav>
+<script>
+const KEY='russian-exam-local-v1';
+const initial={
+  day:1, streak:0, lastDate:'', total:0, correct:0, mistakes:[],
+  knowledge:[
+   {type:'Правило',title:'Проверяемые безударные гласные',body:'Чтобы проверить безударную гласную в корне, подбери однокоренное слово или измени слово так, чтобы гласная стала ударной: вода́ — во́ды.'},
+   {type:'Правило',title:'Чередующиеся корни',body:'В корнях с чередованием нельзя проверять гласную ударением. Нужно выучить условия выбора: например, РАСТ/РАЩ/РОС, ЛАГ/ЛОЖ, БЕР/БИР.'},
+   {type:'Правило',title:'Н и НН',body:'Написание зависит от части речи и условий образования слова. Сначала определи: это прилагательное или причастие; затем проверь суффикс, приставку и зависимые слова.'},
+   {type:'Правило',title:'НЕ с разными частями речи',body:'Написание НЕ зависит от части речи, наличия противопоставления, зависимых слов и возможности заменить слово близким по смыслу без НЕ.'},
+   {type:'Правило',title:'Запятая в сложном предложении',body:'Найди грамматические основы. Если в сложном предложении две или больше предикативные части, обычно между ними ставится запятая.'}
+  ],
+  questions:[
+   {topic:'Проверяемые гласные',q:'Выбери проверочное слово к слову «леса́» (мн. число от «лес»).',opts:['ле́с','ли́с','лесно́й'],a:0,explain:'Проверочное слово — «ле́с»: безударная гласная становится ударной.'},
+   {topic:'Проверяемые гласные',q:'В каком слове пропущена проверяемая безударная гласная О?',opts:['тр..ва','в..да','с..сна'],a:1,explain:'Во́ды — проверочное слово к слову «вода́». Пишем О.'},
+   {topic:'Чередующиеся корни',q:'Выбери слово с корнем -лаг-/-лож-.',opts:['положение','полагать','полог'],a:1,explain:'В слове «полагать» корень -лаг-. Перед Г пишется А, перед Ж — О.'},
+   {topic:'Н и НН',q:'В каком слове пишется НН?',opts:['кожаный','ветреный','решённая задача'],a:2,explain:'«Решённая» образовано от глагола совершенного вида «решить». Полные страдательные причастия такого типа пишутся с НН.'},
+   {topic:'НЕ',q:'Выбери правильное написание: «Он ___ прочитал книгу».',opts:['не','ни','не-'],a:0,explain:'С глаголами НЕ обычно пишется раздельно: не прочитал.'},
+   {topic:'Пунктуация',q:'В каком предложении нужна запятая?',opts:['Солнце светило и грело.','Когда наступил вечер, мы вернулись домой.','Я читаю и записываю.'],a:1,explain:'Придаточная часть «Когда наступил вечер» отделяется запятой от главной.'},
+   {topic:'Словарные слова',q:'Как правильно написать слово?',opts:['привелегия','привилегия','привелигия'],a:1,explain:'Правильно: привилегия. Это словарное слово, его написание нужно запомнить.'},
+   {topic:'Пунктуация',q:'Сколько грамматических основ в предложении: «Я знаю, что ты придёшь»?',opts:['Одна','Две','Три'],a:1,explain:'Две основы: «я знаю» и «ты придёшь».'}
+  ]
+};
+let state=load(),tab='home',session=[],pos=0,chosen=null,answered=false,sessionCorrect=0;
+function load(){try{return {...initial,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return structuredClone(initial)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function el(id){return document.getElementById(id)}
+function render(){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));({home,train,knowledge,stats}[tab])()}
+function shell(html){el('app').innerHTML=html}
+function home(){let pct=state.total?Math.round(state.correct/state.total*100):0;shell(`
+<div class="card hero"><div class="eyebrow">ТВОЯ УЧЕБНАЯ СИСТЕМА</div><h2>От первых правил — к уверенному ЕГЭ.</h2><p>30 минут в день. Спокойно, последовательно, без гонки.</p><div class="actions"><button onclick="startTraining()">Начать тренировку</button></div></div>
+<div class="card"><div class="statrow"><div><div class="eyebrow">ПРАВИЛЬНЫЕ ОТВЕТЫ</div><div class="big">${state.correct}/${state.total}</div></div><div><div class="eyebrow">ТОЧНОСТЬ</div><div class="big">${pct}%</div></div><div><div class="eyebrow">СЕРИЯ ДНЕЙ</div><div class="big">${state.streak}</div></div></div></div>
+<div class="card"><div class="eyebrow">ПЛАН НА СЕГОДНЯ</div><h3>${['Проверяемые гласные','Чередующиеся корни','Н и НН','НЕ с разными частями речи','Запятые в сложном предложении','Повторение ошибок','Недельная проверка'][(state.day-1)%7]}</h3><p class="muted">5 минут повторение · 10 минут правило · 10 минут практика · 5 минут разбор</p><button onclick="startTraining()">Заниматься 30 минут</button></div>
+<div class="card"><h3>Твоя база знаний</h3><p class="muted">${state.knowledge.length} записей сохранено на этом устройстве.</p><button class="secondary" onclick="tab='knowledge';render()">Открыть базу</button></div>
+<div class="card"><h3>Напоминание о занятиях</h3><p class="muted">В веб-приложении iPhone напоминания зависят от установки на главный экран и поддержки уведомлений. Для ежедневного надёжного напоминания пока настрой будильник или приложение «Напоминания» на телефоне.</p><button class="secondary" onclick="alert('Откройте приложение «Напоминания» на iPhone и создайте повторяющееся напоминание на каждый день: «30 минут русского языка».')">Как настроить напоминание</button></div>`)}
+function startTraining(){session=[...state.questions].sort(()=>Math.random()-.5).slice(0,5);pos=0;chosen=null;answered=false;sessionCorrect=0;tab='train';render()}
+function train(){if(!session.length){shell(`<div class="card"><h2>Ежедневная тренировка</h2><p>Пять заданий на разные темы с объяснениями.</p><button onclick="startTraining()">Начать</button></div>`);return}
+let q=session[pos];shell(`<div class="card"><div class="eyebrow">ЕЖЕДНЕВНАЯ ТРЕНИРОВКА · ${pos+1} ИЗ ${session.length}</div><div class="progress"><span style="width:${pos/session.length*100}%"></span></div><span class="tag">${q.topic}</span><h2>${q.q}</h2>${q.opts.map((o,i)=>`<button class="option ${chosen===i?'selected':''}" ${answered?'disabled':''} onclick="choose(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}${answered?`<div class="feedback"><div class="${chosen===q.a?'good':'wrong'}">${chosen===q.a?'Верно!':'Разберём ошибку'}</div>${q.explain}</div><button style="width:100%;margin-top:12px" onclick="nextQ()">${pos===session.length-1?'Завершить тренировку':'Следующее задание'}</button>`:`<button style="width:100%;margin-top:10px" ${chosen===null?'disabled':''} onclick="checkQ()">Проверить ответ</button>`}<p class="muted">Не торопись. Важно понять, почему ответ правильный.</p>`)}
+function choose(i){if(!answered){chosen=i;train()}}
+function checkQ(){if(chosen===null)return;answered=true;let q=session[pos];state.total++;if(chosen===q.a){state.correct++;sessionCorrect++}else{state.mistakes.unshift({q:q.q,topic:q.topic,answer:q.opts[chosen],correct:q.opts[q.a],date:new Date().toLocaleDateString('ru-RU')});state.mistakes=state.mistakes.slice(0,100)}save();train()}
+function nextQ(){if(pos<session.length-1){pos++;chosen=null;answered=false;train()}else{let today=new Date().toISOString().slice(0,10);if(state.lastDate!==today){state.streak=state.lastDate===new Date(Date.now()-86400000).toISOString().slice(0,10)?state.streak+1:1;state.lastDate=today;state.day++}save();session=[];shell(`<div class="card"><div class="eyebrow">ТРЕНИРОВКА ЗАВЕРШЕНА</div><h2>Хорошая работа 🌿</h2><div class="big">${sessionCorrect} / 5</div><p>Правильных ответов сегодня. Ошибки сохранены в твоей статистике.</p><button onclick="tab='stats';render()">Посмотреть прогресс</button></div>`)}}
+function knowledge(){shell(`<div class="card"><h2>Моя база знаний</h2><p class="muted">Записи хранятся локально в браузере на этом телефоне.</p><label>Тип записи</label><select id="ktype"><option>Правило</option><option>Слово</option><option>Исключение</option><option>Моя заметка</option></select><label>Название</label><input id="ktitle" placeholder="Например, исключения НН"><label>Объяснение или текст</label><textarea id="kbody" rows="4" placeholder="Введи правило, слово или заметку..."></textarea><button onclick="addKnowledge()">Сохранить в базу</button></div>${state.knowledge.map((k,i)=>`<div class="card"><span class="tag">${k.type}</span><h3>${escapeHtml(k.title)}</h3><p>${escapeHtml(k.body)}</p><button class="secondary" onclick="removeKnowledge(${i})">Удалить запись</button></div>`).join('')}`)}
+function addKnowledge(){let title=el('ktitle').value.trim(),body=el('kbody').value.trim();if(!title||!body){alert('Заполни название и текст.');return}state.knowledge.unshift({type:el('ktype').value,title,body});save();knowledge()}
+function removeKnowledge(i){if(confirm('Удалить эту запись?')){state.knowledge.splice(i,1);save();knowledge()}}
+function stats(){let topics={};state.mistakes.forEach(m=>topics[m.topic]=(topics[m.topic]||0)+1);shell(`<div class="card"><h2>Твой прогресс</h2><div class="statrow"><div><div class="eyebrow">ОТВЕТОВ</div><div class="big">${state.total}</div></div><div><div class="eyebrow">ВЕРНО</div><div class="big">${state.correct}</div></div><div><div class="eyebrow">СЕРИЯ</div><div class="big">${state.streak}</div></div></div></div><div class="card"><h3>Темы, где были ошибки</h3>${Object.keys(topics).length?Object.entries(topics).map(([t,n])=>`<p>${escapeHtml(t)} — ${n}</p>`).join(''):'<p class="muted">Ошибки появятся здесь после тренировок.</p>'}</div><div class="card"><h3>Последние ошибки</h3>${state.mistakes.length?state.mistakes.slice(0,10).map(m=>`<p><b>${escapeHtml(m.topic)}</b><br>${escapeHtml(m.q)}<br><span class="wrong">Твой ответ: ${escapeHtml(m.answer)}</span><br><span class="good">Правильно: ${escapeHtml(m.correct)}</span></p>`).join('<hr>'):'<p class="muted">Пока ошибок нет. Начни тренировку.</p>'}</div><div class="card"><h3>Резервная копия</h3><p class="muted">Скачай копию базы знаний и результатов, чтобы не потерять данные.</p><div class="actions"><button onclick="exportData()">Экспортировать</button><button class="secondary" onclick="el('importFile').click()">Импортировать</button></div><input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)"></div>`)}
+function exportData(){let b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='russian-exam-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.knowledge)||!Array.isArray(d.questions))throw 0;state={...initial,...d};save();stats();alert('Резервная копия восстановлена.')}catch(_){alert('Не удалось прочитать файл базы.')}};r.readAsText(f)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;render()}));
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>

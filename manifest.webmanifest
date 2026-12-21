@@ -1,0 +1,21 @@
+{
+  "name": "Русский — мой путь к ЕГЭ",
+  "short_name": "Русский ЕГЭ",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eee4d6",
+  "theme_color": "#eee4d6",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
